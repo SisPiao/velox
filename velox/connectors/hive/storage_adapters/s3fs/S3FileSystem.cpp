@@ -122,13 +122,14 @@ struct AwsInstance {
   // Returns true iff the instance was newly initialized with config.
   bool initialize(
       std::string_view logLevel,
-      std::optional<std::string_view> logLocation) {
+      std::optional<std::string_view> logLocation,
+      std::optional<bool> compliantRfc3986Encoding = false) {
     if (isFinalized_.load()) {
       VELOX_FAIL("Attempt to initialize S3 after it has been finalized.");
     }
     if (!isInitialized_.exchange(true)) {
       // Not already initialized.
-      doInitialize(logLevel, logLocation);
+      doInitialize(logLevel, logLocation, compliantRfc3986Encoding);
       return true;
     }
     return false;
@@ -166,7 +167,8 @@ struct AwsInstance {
  private:
   void doInitialize(
       std::string_view logLevel,
-      std::optional<std::string_view> logLocation) {
+      std::optional<std::string_view> logLocation,
+      std::optional<bool> compliantRfc3986Encoding) {
     awsOptions_.loggingOptions.logLevel = inferS3LogLevel(logLevel);
     if (logLocation.has_value()) {
       logPrefix_ = fmt::format(
@@ -185,6 +187,10 @@ struct AwsInstance {
     // This option allows the AWS SDK C++ to catch the SIGPIPE signal and
     // log a message.
     awsOptions_.httpOptions.installSigPipeHandler = true;
+    if (compliantRfc3986Encoding.has_value()) {
+      awsOptions_.httpOptions.compliantRfc3986Encoding =
+          compliantRfc3986Encoding.value();
+    }
     Aws::InitAPI(awsOptions_);
   }
 
@@ -202,8 +208,10 @@ AwsInstance* getAwsInstance() {
 
 bool initializeS3(
     std::string_view logLevel,
-    std::optional<std::string_view> logLocation) {
-  return getAwsInstance()->initialize(logLevel, logLocation);
+    std::optional<std::string_view> logLocation,
+    std::optional<bool> compliantRfc3986Encoding) {
+  return getAwsInstance()->initialize(
+      logLevel, logLocation, compliantRfc3986Encoding);
 }
 
 static std::atomic<int> fileSystemCount = 0;

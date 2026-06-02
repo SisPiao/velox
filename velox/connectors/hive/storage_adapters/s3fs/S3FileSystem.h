@@ -27,7 +27,8 @@ namespace facebook::velox::filesystems {
 
 bool initializeS3(
     std::string_view logLevel = "FATAL",
-    std::optional<std::string_view> logLocation = std::nullopt);
+    std::optional<std::string_view> logLocation = std::nullopt,
+    std::optional<bool> compliantRfc3986Encoding = false);
 
 void finalizeS3();
 

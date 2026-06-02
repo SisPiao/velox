@@ -85,7 +85,15 @@ std::shared_ptr<FileSystem> fileSystemGenerator(
         std::optional<std::string> logLocation =
             static_cast<std::optional<std::string>>(
                 properties->get<std::string>(S3Config::kS3LogLocation));
-        initializeS3(logLevel, logLocation);
+        bool compliantRfc3986Encoding = false;
+        auto compliantStr = properties->get<std::string>(
+            S3Config::baseConfigKey(
+                S3Config::Keys::kCompliantRfc3986Encoding));
+        if (compliantStr.has_value()) {
+          compliantRfc3986Encoding =
+              folly::to<bool>(compliantStr.value());
+        }
+        initializeS3(logLevel, logLocation, compliantRfc3986Encoding);
         auto fs = std::make_shared<S3FileSystem>(bucketName, properties);
         instanceMap.insert({cacheKey, fs});
         return fs;

@@ -76,6 +76,7 @@ class S3Config {
     kRetryMode,
     kUseProxyFromEnv,
     kCredentialsProvider,
+    kCompliantRfc3986Encoding,
     kEnd
   };
 
@@ -114,6 +115,8 @@ class S3Config {
              std::make_pair("use-proxy-from-env", "false")},
             {Keys::kCredentialsProvider,
              std::make_pair("aws-credentials-provider", std::nullopt)},
+            {Keys::kCompliantRfc3986Encoding,
+             std::make_pair("compliant-rfc3986-encoding", "false")},
         };
     return config;
   }
@@ -241,6 +244,13 @@ class S3Config {
 
   std::optional<std::string> credentialsProvider() const {
     return config_.find(Keys::kCredentialsProvider)->second;
+  }
+
+  /// Whether to use compliant RFC 3986 encoding for S3 request URLs.
+  /// Default is false if not configured.
+  bool compliantRfc3986Encoding() const {
+    return folly::to<bool>(
+        config_.find(Keys::kCompliantRfc3986Encoding)->second.value());
   }
 
  private:
